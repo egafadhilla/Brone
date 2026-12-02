@@ -1,0 +1,6 @@
+(version 1)
+
+(rule "Same Footprint Pad Clearance"
+  (condition "A.parent == B.parent")
+  (constraint clearance (min 0.12mm))
+  (constraint hole_to_hole (min 0.25mm)))

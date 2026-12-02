@@ -4,6 +4,13 @@
 	(generator_version "10.0")
 	(uuid "4a182fb1-2b86-44ef-8e8d-e0029b721c45")
 	(paper "A4")
+	(title_block
+		(title "Board Omniwheel BRONE")
+		(date "2026-10-06")
+		(rev "Rev 0.1")
+		(company "BRONE Electrical Team")
+		(comment 1 "Drawer: M. Ega Fadhilla Rahmat [TE 2023] et al.")
+	)
 	(lib_symbols
 		(symbol "Connector:Conn_01x02_Socket"
 			(pin_names
@@ -5120,10 +5127,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "62ddf972-2276-42bb-a4e3-d2e36edd192d")
+			(uuid "62ddf972-2276-42bb-a4e3-d2e36edd192e")
 		)
 		(pin "2"
-			(uuid "36151bf6-9a2c-48a2-a304-4a30e9d81b2c")
+			(uuid "36151bf6-9a2c-48a2-a304-4a30e9d81b2d")
 		)
 		(instances
 			(project "Board_BMS_Omni"
@@ -5377,10 +5384,10 @@
 			)
 		)
 		(pin "2"
-			(uuid "b90a277b-25ec-49e0-9c9a-de3b713e68b2")
+			(uuid "b90a277b-25ec-49e0-9c9a-de3b713e68b3")
 		)
 		(pin "1"
-			(uuid "53a34aa0-a1d8-428a-9f7e-b60defd954d2")
+			(uuid "53a34aa0-a1d8-428a-9f7e-b60defd954d3")
 		)
 		(instances
 			(project "Board_BMS_Omni"
@@ -5875,10 +5882,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f83ee8a1-e5bd-43a4-bdb5-30494d2aed4f")
+			(uuid "f83ee8a1-e5bd-43a4-bdb5-30494d2aed50")
 		)
 		(pin "2"
-			(uuid "8a076704-846b-4af1-abcf-26790871820c")
+			(uuid "8a076704-846b-4af1-abcf-26790871820d")
 		)
 		(instances
 			(project "Board_BMS_Omni"
@@ -6120,10 +6127,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "dd66a37b-11a3-4a73-bdf8-41201c3e8491")
+			(uuid "dd66a37b-11a3-4a73-bdf8-41201c3e8492")
 		)
 		(pin "2"
-			(uuid "5f359c8a-870d-4f95-83f7-7610051ce364")
+			(uuid "5f359c8a-870d-4f95-83f7-7610051ce365")
 		)
 		(instances
 			(project "Board_BMS_Omni"
@@ -6213,10 +6220,10 @@
 			)
 		)
 		(pin "2"
-			(uuid "beba6965-7082-46cf-8314-53cad9fa3cda")
+			(uuid "beba6965-7082-46cf-8314-53cad9fa3cdb")
 		)
 		(pin "1"
-			(uuid "2c6fdbfd-378e-4fb4-988c-8ad00f710578")
+			(uuid "2c6fdbfd-378e-4fb4-988c-8ad00f710579")
 		)
 		(instances
 			(project "Board_BMS_Omni"
@@ -6295,10 +6302,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "62ddf972-2276-42bb-a4e3-d2e36edd192d")
+			(uuid "62ddf972-2276-42bb-a4e3-d2e36edd192f")
 		)
 		(pin "2"
-			(uuid "36151bf6-9a2c-48a2-a304-4a30e9d81b2c")
+			(uuid "36151bf6-9a2c-48a2-a304-4a30e9d81b2e")
 		)
 		(instances
 			(project "Board_BMS_Omni"
@@ -6388,10 +6395,10 @@
 			)
 		)
 		(pin "2"
-			(uuid "beba6965-7082-46cf-8314-53cad9fa3cda")
+			(uuid "beba6965-7082-46cf-8314-53cad9fa3cdc")
 		)
 		(pin "1"
-			(uuid "2c6fdbfd-378e-4fb4-988c-8ad00f710578")
+			(uuid "2c6fdbfd-378e-4fb4-988c-8ad00f71057a")
 		)
 		(instances
 			(project "Board_BMS_Omni"
@@ -6481,10 +6488,10 @@
 			)
 		)
 		(pin "2"
-			(uuid "b90a277b-25ec-49e0-9c9a-de3b713e68b2")
+			(uuid "b90a277b-25ec-49e0-9c9a-de3b713e68b4")
 		)
 		(pin "1"
-			(uuid "53a34aa0-a1d8-428a-9f7e-b60defd954d2")
+			(uuid "53a34aa0-a1d8-428a-9f7e-b60defd954d4")
 		)
 		(instances
 			(project "Board_BMS_Omni"
@@ -6759,10 +6766,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "62ddf972-2276-42bb-a4e3-d2e36edd192d")
+			(uuid "62ddf972-2276-42bb-a4e3-d2e36edd1930")
 		)
 		(pin "2"
-			(uuid "36151bf6-9a2c-48a2-a304-4a30e9d81b2c")
+			(uuid "36151bf6-9a2c-48a2-a304-4a30e9d81b2f")
 		)
 		(instances
 			(project "Board_BMS_Omni"
