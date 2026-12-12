@@ -265,7 +265,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": "Rev 0.1"
+      "sch_revision": "1.1"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -549,9 +549,9 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "D:/download/",
       "specctra_dsn": "",
-      "step": "",
+      "step": "Board_Robot_V2.step",
       "vrml": ""
     },
     "page_layout_descr_file": ""

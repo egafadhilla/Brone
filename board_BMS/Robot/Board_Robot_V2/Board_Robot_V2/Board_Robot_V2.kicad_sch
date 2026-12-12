@@ -5,11 +5,11 @@
 	(uuid "fea8814d-79c5-4901-bda3-9567300b04ea")
 	(paper "A4")
 	(title_block
-		(title "Board Robot V2")
-		(date "2026-11-15")
-		(rev "Rev 0.1")
-		(company "Brone Electric Team")
-		(comment 1 "Drawer : M. Ega Fadhilla R. [TE 2023]")
+		(title "Board Robot BRONE V2")
+		(date "2026-12-02")
+		(rev "1.1")
+		(company "BRONE Electric Team")
+		(comment 1 "Designed by : Muhammad Ega Fadhilla R. [TE 2023]")
 	)
 	(lib_symbols
 		(symbol "Connector:Conn_01x01_Pin"

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMS BRONE V2 — Debug &amp; Monitoring Console</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">⚡</div>
+      <div>
+        <h1>BMS BRONE V2 <span class="badge-ver">v1.3</span></h1>
+        <p class="subtitle">ESP32-S3 SuperMini • INA3221 Shunt 9.09 mΩ • Real-Time Debugger</p>
+      </div>
+    </div>
+
+    <!-- MODE DEFAULT vs MANUAL SWITCHER -->
+    <div class="mode-switcher" title="Pilih Mode Otomatis Bawaan BMS atau Mode Pengaturan Manual">
+      <button id="btnModeDefault" class="mode-btn active-default" onclick="switchControlMode('DEFAULT')">
+        <span class="dot"></span>
+        <span>Mode Default (Auto BMS)</span>
+      </button>
+      <button id="btnModeManual" class="mode-btn" onclick="switchControlMode('MANUAL')">
+        <span class="dot"></span>
+        <span>Mode Manual (User)</span>
+      </button>
+    </div>
+
+    <!-- CONNECTION CONTROLS -->
+    <div class="conn-controls">
+      <select id="baudSelect" class="select-compact" title="Baudrate Serial">
+        <option value="115200" selected>115200 baud</option>
+        <option value="921600">921600 baud</option>
+        <option value="57600">57600 baud</option>
+      </select>
+      <button id="btnConnect" class="btn btn-primary" onclick="toggleSerialConnection()">
+        Hubungkan ESP32
+      </button>
+      <button id="btnDemo" class="btn btn-ghost" onclick="toggleDemoMode()" title="Uji tampilan tanpa ESP32">
+        Simulasi
+      </button>
+      <div id="connPill" class="status-pill pill-offline">
+        <span class="pulse"></span>
+        <span id="connLabel">TERPUTUS</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATUS / ALERT BANNER (PRE-CHECK / FAULT / RECONNECT / BROWSER WARNING) -->
+  <div id="alertBanner" class="alert-banner hidden"></div>
+
+  <main class="container">
+    <!-- ROW 1: LIVE TELEMETRY CARDS -->
+    <section class="kpi-grid">
+      <!-- CARD 1: RAIL 4S (NUC) -->
+      <article class="card rail-card" id="cardCh1">
+        <div class="card-head">
+          <div>
+            <span class="ch-tag ch1">CH1 • FUSE 12A</span>
+            <h2>Intel NUC (Rail 4S)</h2>
+          </div>
+          <span id="src4sBadge" class="src-badge src-offline">OFFLINE</span>
+        </div>
+
+        <div class="big-metrics">
+          <div class="metric-main">
+            <span id="ch1Volt" class="metric-val">0.000</span>
+            <span class="metric-unit">V</span>
+            <div class="metric-sub">Raw INA: <span id="ch1VoltRaw">0.000</span> V</div>
+          </div>
+          <div class="metric-main right">
+            <span id="ch1Curr" class="metric-val accent-cyan">0.000</span>
+            <span class="metric-unit">A</span>
+            <div class="metric-sub">Shunt: <span id="ch1Shunt">0.00</span> mV</div>
+          </div>
+        </div>
+
+        <div class="mini-row">
+          <div><span>Daya</span><strong id="ch1Pow">0.00 W</strong></div>
+          <div><span>Kapasitas</span><strong id="ch1Mah">0.0 mAh</strong></div>
+          <div><span>MOSFET</span><strong id="ch1SwTxt" class="txt-off">OFF</strong></div>
+        </div>
+
+        <div class="dod-block">
+          <div class="dod-labels">
+            <span>SoC: <strong id="ch1Soc">0.0%</strong></span>
+            <span>DoD: <strong id="ch1Dod">0.0%</strong></span>
+          </div>
+          <div class="progress-track">
+            <div id="ch1DodBar" class="progress-fill" style="width: 0%"></div>
+            <span class="tick" style="left: 75%" title="DoD 75%"></span>
+            <span class="tick" style="left: 85%" title="DoD 85%"></span>
+            <span class="tick tick-crit" style="left: 92%" title="DoD 92% Cutoff"></span>
+          </div>
+          <div class="dod-scale">
+            <span>0%</span><span>75%</span><span>85%</span><span>92%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 2: RAIL 3S MCU (JETSON + OPENCR) -->
+      <article class="card rail-card" id="cardCh2">
+        <div class="card-head">
+          <div>
+            <span class="ch-tag ch2">CH2 • FUSE 8A+8A</span>
+            <h2>MCU (Jetson + OpenCR)</h2>
+          </div>
+          <span id="src3sBadge" class="src-badge src-offline">OFFLINE</span>
+        </div>
+
+        <div class="big-metrics">
+          <div class="metric-main">
+            <span id="ch2Volt" class="metric-val">0.000</span>
+            <span class="metric-unit">V</span>
+            <div class="metric-sub">Raw INA: <span id="ch2VoltRaw">0.000</span> V</div>
+          </div>
+          <div class="metric-main right">
+            <span id="ch2Curr" class="metric-val accent-green">0.000</span>
+            <span class="metric-unit">A</span>
+            <div class="metric-sub">Shunt: <span id="ch2Shunt">0.00</span> mV</div>
+          </div>
+        </div>
+
+        <div class="mini-row">
+          <div><span>Daya</span><strong id="ch2Pow">0.00 W</strong></div>
+          <div><span>Kapasitas</span><strong id="ch2Mah">0.0 mAh</strong></div>
+          <div><span>JET / OCR</span><strong id="ch2SwTxt" class="txt-off">OFF / OFF</strong></div>
+        </div>
+
+        <div class="dod-block">
+          <div class="dod-labels">
+            <span>SoC 3S: <strong id="ch2Soc">0.0%</strong></span>
+            <span>DoD 3S: <strong id="ch2Dod">0.0%</strong></span>
+          </div>
+          <div class="progress-track">
+            <div id="ch2DodBar" class="progress-fill" style="width: 0%"></div>
+            <span class="tick" style="left: 75%" title="DoD 75%"></span>
+            <span class="tick" style="left: 85%" title="DoD 85%"></span>
+            <span class="tick tick-crit" style="left: 92%" title="DoD 92% Cutoff"></span>
+          </div>
+          <div class="dod-scale">
+            <span>0%</span><span>75%</span><span>85%</span><span>92%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 3: RAIL 3S SERVO (XM530) -->
+      <article class="card rail-card" id="cardCh3">
+        <div class="card-head">
+          <div>
+            <span class="ch-tag ch3">CH3 • FUSE 15A</span>
+            <h2>Servo XM530 (Rail 3S)</h2>
+          </div>
+          <span id="src3sServoBadge" class="src-badge src-offline">OFFLINE</span>
+        </div>
+
+        <div class="big-metrics">
+          <div class="metric-main">
+            <span id="ch3Volt" class="metric-val">0.000</span>
+            <span class="metric-unit">V</span>
+            <div class="metric-sub">Raw INA: <span id="ch3VoltRaw">0.000</span> V</div>
+          </div>
+          <div class="metric-main right">
+            <span id="ch3Curr" class="metric-val accent-amber">0.000</span>
+            <span class="metric-unit">A</span>
+            <div class="metric-sub">Shunt: <span id="ch3Shunt">0.00</span> mV</div>
+          </div>
+        </div>
+
+        <div class="mini-row">
+          <div><span>Daya</span><strong id="ch3Pow">0.00 W</strong></div>
+          <div><span>Kapasitas</span><strong id="ch3Mah">0.0 mAh</strong></div>
+          <div><span>MOSFET</span><strong id="ch3SwTxt" class="txt-off">OFF</strong></div>
+        </div>
+
+        <div class="dod-block">
+          <div class="dod-labels">
+            <span>Beban Arus Servo</span>
+            <span><strong id="ch3LoadPct">0%</strong> dari 15A</span>
+          </div>
+          <div class="progress-track">
+            <div id="ch3LoadBar" class="progress-fill fill-amber" style="width: 0%"></div>
+          </div>
+          <div class="dod-scale">
+            <span>0 A</span><span>5 A</span><span>10 A</span><span>15 A</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 4: SYSTEM HEALTH & SENSORS -->
+      <article class="card health-card">
+        <div class="card-head">
+          <div>
+            <span class="ch-tag ch-sys">SISTEM &amp; PROTEKSI</span>
+            <h2>Status Kesehatan BMS</h2>
+          </div>
+          <span id="sysStateBadge" class="src-badge src-offline">IDLE</span>
+        </div>
+
+        <div class="health-grid">
+          <div class="health-item">
+            <span>Total Daya</span>
+            <strong id="sysTotalW">0.00 W</strong>
+          </div>
+          <div class="health-item">
+            <span>INA PV (GPIO4)</span>
+            <strong id="sysPv" class="txt-muted">--</strong>
+          </div>
+          <div class="health-item">
+            <span>Suhu T1 (DS18B20)</span>
+            <strong id="sysTemp1">-- °C</strong>
+          </div>
+          <div class="health-item">
+            <span>Suhu T2 (DS18B20)</span>
+            <strong id="sysTemp2">-- °C</strong>
+          </div>
+          <div class="health-item">
+            <span>Auto-Proteksi</span>
+            <strong id="sysProt">--</strong>
+          </div>
+          <div class="health-item">
+            <span>Buzzer (GPIO1)</span>
+            <strong id="sysBuzz">--</strong>
+          </div>
+        </div>
+
+        <div class="status-flags">
+          <div class="flag-row">
+            <span class="flag-label">Warning:</span>
+            <div id="warnBadges" class="badge-list"><span class="mini-badge ok">NONE</span></div>
+          </div>
+          <div class="flag-row">
+            <span class="flag-label">Fault:</span>
+            <div id="faultBadges" class="badge-list"><span class="mini-badge ok">NONE</span></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ROW 2: REAL-TIME OSCILLOSCOPE CHARTS -->
+    <section class="charts-section">
+      <div class="card chart-card">
+        <div class="chart-header">
+          <div>
+            <h3>Grafik Tegangan Real-Time (V)</h3>
+            <div class="legend">
+              <span><i class="lg-dot c1"></i>CH1 NUC (4S)</span>
+              <span><i class="lg-dot c2"></i>CH2 MCU (3S)</span>
+              <span><i class="lg-dot c3"></i>CH3 Servo (3S)</span>
+            </div>
+          </div>
+          <div class="chart-actions">
+            <button id="btnPauseChart" class="btn btn-sm btn-ghost" onclick="toggleChartPause()">Jeda Grafik</button>
+            <button class="btn btn-sm btn-ghost" onclick="clearCharts()">Bersihkan</button>
+            <button id="btnRecordCsv" class="btn btn-sm btn-outline" onclick="toggleCsvRecording()">● Rekam CSV</button>
+          </div>
+        </div>
+        <canvas id="voltCanvas" height="190"></canvas>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-header">
+          <div>
+            <h3>Grafik Arus Real-Time (A)</h3>
+            <div class="legend">
+              <span><i class="lg-dot c1"></i>CH1 NUC</span>
+              <span><i class="lg-dot c2"></i>CH2 MCU</span>
+              <span><i class="lg-dot c3"></i>CH3 Servo</span>
+            </div>
+          </div>
+          <div class="chart-actions">
+            <span class="sample-counter" id="sampleCount">0 sampel</span>
+          </div>
+        </div>
+        <canvas id="currCanvas" height="190"></canvas>
+      </div>
+    </section>
+
+    <!-- ROW 3: INTERACTIVE CONTROL, SETTINGS, CALIBRATION & DEBUG TERMINAL -->
+    <section class="card workspace-card">
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-tab="tabControl" onclick="openTab('tabControl')">
+          ⚡ Kontrol MOSFET &amp; Buzzer
+        </button>
+        <button class="tab-btn" data-tab="tabSettings" onclick="openTab('tabSettings')">
+          ⚙ Pengaturan Ambang &amp; Proteksi
+        </button>
+        <button class="tab-btn" data-tab="tabCalibration" onclick="openTab('tabCalibration')">
+          🎯 Kalibrasi Sensor INA3221
+        </button>
+        <button class="tab-btn" data-tab="tabConsole" onclick="openTab('tabConsole')">
+          &gt;_ Serial Debug Console
+        </button>
+        <div class="tab-mode-hint" id="tabModeHint">
+          Mode Default aktif — pindah ke <strong>Mode Manual</strong> untuk mengubah kontrol &amp; parameter.
+        </div>
+      </div>
+
+      <!-- TAB 1: MOSFET & BUZZER CONTROL -->
+      <div id="tabControl" class="tab-pane active">
+        <div class="two-col">
+          <div class="panel-box">
+            <div class="panel-title-row">
+              <h3>Kontrol Load Switch MOSFET (Sgn_Mk_X)</h3>
+              <span class="manual-badge" id="mosfetLockBadge">TERKUNCI (MODE DEFAULT)</span>
+            </div>
+            <div class="switch-grid">
+              <div class="sw-card">
+                <div>
+                  <strong>Intel NUC</strong>
+                  <small>GPIO2 • Sgn_Mk_NUC • CH1</small>
+                </div>
+                <div class="sw-actions">
+                  <span id="ledNuc" class="led off">OFF</span>
+                  <button class="btn btn-sm btn-on manual-only" onclick="sendCmd('nuc on')">ON</button>
+                  <button class="btn btn-sm btn-off manual-only" onclick="sendCmd('nuc off')">OFF</button>
+                </div>
+              </div>
+              <div class="sw-card">
+                <div>
+                  <strong>NVIDIA Jetson</strong>
+                  <small>GPIO3 • Sgn_Mk_Jetson • CH2</small>
+                </div>
+                <div class="sw-actions">
+                  <span id="ledJet" class="led off">OFF</span>
+                  <button class="btn btn-sm btn-on manual-only" onclick="sendCmd('jetson on')">ON</button>
+                  <button class="btn btn-sm btn-off manual-only" onclick="sendCmd('jetson off')">OFF</button>
+                </div>
+              </div>
+              <div class="sw-card">
+                <div>
+                  <strong>OpenCR Controller</strong>
+                  <small>GPIO5 • Sgn_Mk_OpenCR • CH2</small>
+                </div>
+                <div class="sw-actions">
+                  <span id="ledOcr" class="led off">OFF</span>
+                  <button class="btn btn-sm btn-on manual-only" onclick="sendCmd('opencr on')">ON</button>
+                  <button class="btn btn-sm btn-off manual-only" onclick="sendCmd('opencr off')">OFF</button>
+                </div>
+              </div>
+              <div class="sw-card">
+                <div>
+                  <strong>Servo XM530</strong>
+                  <small>GPIO6 • Sgn_Mk_Servo • CH3</small>
+                </div>
+                <div class="sw-actions">
+                  <span id="ledSrv" class="led off">OFF</span>
+                  <button class="btn btn-sm btn-on manual-only" onclick="sendCmd('servo on')">ON</button>
+                  <button class="btn btn-sm btn-off manual-only" onclick="sendCmd('servo off')">OFF</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="quick-bar">
+              <button class="btn btn-success manual-only" onclick="sendCmd('all on')">Nyalakan Semua</button>
+              <button class="btn btn-danger manual-only" onclick="sendCmd('all off')">Matikan Semua (Cutoff)</button>
+              <button class="btn btn-outline" onclick="sendCmd('reset')">Reset Fault Latch</button>
+              <button class="btn btn-outline" onclick="sendCmd('reload')">Reload (Cek 5s)</button>
+              <button class="btn btn-ghost" onclick="sendCmd('i2c')">Scan Bus I2C</button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-title-row">
+              <h3>Kontrol &amp; Uji Buzzer (GPIO1)</h3>
+              <span id="buzzPatLabel" class="mini-badge">SILENT</span>
+            </div>
+
+            <div class="quick-bar">
+              <button class="btn btn-outline" onclick="sendCmd('unmute')">🔊 Buzzer Aktif</button>
+              <button class="btn btn-ghost" onclick="sendCmd('mute')">🔇 Mute</button>
+              <button class="btn btn-outline" onclick="sendCmd('buzz passive')">Mode Passive (Melodi)</button>
+              <button class="btn btn-ghost" onclick="sendCmd('buzz active')">Mode Active (Irama)</button>
+            </div>
+
+            <p class="section-note">Uji Pola Bunyi DoD &amp; Dering Nokia (langsung di hardware):</p>
+            <div class="test-grid">
+              <button class="btn btn-sm btn-ghost" onclick="sendCmd('testbuzz 4s75')">4S DoD 75% (2x / 2s)</button>
+              <button class="btn btn-sm btn-ghost" onclick="sendCmd('testbuzz 4s85')">4S DoD 85% (2x / 0.5s)</button>
+              <button class="btn btn-sm btn-ghost" onclick="sendCmd('testbuzz 3s75')">3S DoD 75% (1x / 2s)</button>
+              <button class="btn btn-sm btn-ghost" onclick="sendCmd('testbuzz 3s85')">3S DoD 85% (1x / 0.5s)</button>
+              <button class="btn btn-sm btn-warn" onclick="sendCmd('testbuzz nokia')">🎵 Nokia 1x → Panjang</button>
+              <button class="btn btn-sm btn-danger" onclick="sendCmd('testbuzz off')">⏹ Stop Tes Buzzer</button>
+            </div>
+
+            <div class="divider"></div>
+            <div class="panel-title-row">
+              <h3>RS-485 Telemetry (MAX485 • GPIO10/11/12)</h3>
+            </div>
+            <div class="quick-bar">
+              <button class="btn btn-sm btn-outline manual-only" onclick="sendCmd('rs485 on')">Auto-Broadcast ON</button>
+              <button class="btn btn-sm btn-ghost" onclick="sendCmd('rs485 off')">Auto-Broadcast OFF</button>
+              <button class="btn btn-sm btn-ghost" onclick="sendCmd('rs485 send')">Kirim 1 Frame JSON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PROTECTION & THRESHOLD SETTINGS -->
+      <div id="tabSettings" class="tab-pane">
+        <div class="settings-toolbar">
+          <div>
+            <h3>Parameter Proteksi, DoD, Pre-Check &amp; Power Supply</h3>
+            <p class="section-note">
+              Pada <strong>Mode Default</strong>, nilai menggunakan standar aman bawaan BMS. Beralih ke <strong>Mode Manual</strong> untuk mengubah dan menyimpan konfigurasi kustom ke Flash ESP32.
+            </p>
+          </div>
+          <div class="quick-bar">
+            <button class="btn btn-ghost" onclick="sendCmd('getcfg')">↻ Sinkronkan dari ESP32</button>
+            <button class="btn btn-primary manual-only" onclick="applyAllSettings()">Terapkan Semua ke ESP32</button>
+            <button class="btn btn-success manual-only" onclick="sendCmd('savecfg')">💾 Simpan ke Flash NVS</button>
+            <button class="btn btn-danger" onclick="confirmFactoryReset()">⟲ Reset Default Pabrik</button>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Group 1: Safety & Pre-Start -->
+          <div class="panel-box">
+            <h4>Proteksi Utama &amp; Pre-Start Check</h4>
+            <div class="form-row">
+              <label>Auto-Cutoff Proteksi BMS</label>
+              <div class="btn-group">
+                <button id="btnProtOn" class="btn btn-sm btn-on" onclick="sendCmd('prot on')">ON (Aman)</button>
+                <button id="btnProtOff" class="btn btn-sm btn-off manual-only" onclick="sendCmd('prot off')">OFF (Bypass)</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="cfgPreMs">Delay Pre-Start MOSFET (ms)</label>
+              <input id="cfgPreMs" class="input manual-input" type="number" step="500" min="0" max="30000" value="5000" />
+            </div>
+            <div class="form-row">
+              <label for="cfgPreShort">Ambang Short saat MOSFET OFF (A)</label>
+              <input id="cfgPreShort" class="input manual-input" type="number" step="0.1" min="0.1" max="15" value="1.50" />
+            </div>
+            <div class="form-row">
+              <label for="cfgTempWarn">Peringatan Suhu DS18B20 (°C)</label>
+              <input id="cfgTempWarn" class="input manual-input" type="number" step="1" min="25" max="90" value="55.0" />
+            </div>
+            <div class="form-row">
+              <label for="cfgTempCut">Cutoff Over-Temp OTP (°C)</label>
+              <input id="cfgTempCut" class="input manual-input" type="number" step="1" min="30" max="110" value="70.0" />
+            </div>
+          </div>
+
+          <!-- Group 2: DoD Thresholds -->
+          <div class="panel-box">
+            <h4>Ambang DoD Baterai (Li-ion 4S &amp; LiPo 3S)</h4>
+            <div class="form-row">
+              <label for="cfgDod1">DoD Stage 1 — Beep / 2 detik (%)</label>
+              <input id="cfgDod1" class="input manual-input" type="number" step="1" min="10" max="90" value="75.0" />
+            </div>
+            <div class="form-row">
+              <label for="cfgDod2">DoD Stage 2 — Beep / 0.5 detik (%)</label>
+              <input id="cfgDod2" class="input manual-input" type="number" step="1" min="20" max="95" value="85.0" />
+            </div>
+            <div class="form-row">
+              <label for="cfgDodCut">DoD Cutoff — Nokia + Mati MOSFET (%)</label>
+              <input id="cfgDodCut" class="input manual-input" type="number" step="1" min="50" max="99" value="92.0" />
+            </div>
+            <div class="info-callout">
+              4S Li-ion: Beep 2x • 3S LiPo: Beep 1x • DoD Cutoff: Nokia 1x lalu bunyi panjang hingga baterai dicabut, dan auto-reload saat dipasang lagi.
+            </div>
+          </div>
+
+          <!-- Group 3: OCP Current Limits -->
+          <div class="panel-box">
+            <h4>Batas Over-Current Protection (OCP)</h4>
+            <div class="form-row">
+              <label for="cfgOcp1">CH1 NUC Cutoff (Fuse 12A) [A]</label>
+              <input id="cfgOcp1" class="input manual-input" type="number" step="0.5" min="1" max="18" value="11.50" />
+            </div>
+            <div class="form-row">
+              <label for="cfgOcp2">CH2 MCU Cutoff (8A+8A) [A]</label>
+              <input id="cfgOcp2" class="input manual-input" type="number" step="0.5" min="1" max="18" value="14.00" />
+            </div>
+            <div class="form-row">
+              <label for="cfgOcp3">CH3 Servo Cutoff (Fuse 15A) [A]</label>
+              <input id="cfgOcp3" class="input manual-input" type="number" step="0.5" min="1" max="18" value="14.50" />
+            </div>
+            <div class="info-callout">
+              Batas ukur shunt paralel 100 mΩ ∥ 10 mΩ (9.09 mΩ) adalah ±18.02 A.
+            </div>
+          </div>
+
+          <!-- Group 4: OVP & PSU Detection -->
+          <div class="panel-box">
+            <h4>Deteksi Power Supply &amp; Over-Voltage (OVP)</h4>
+            <div class="form-row">
+              <label for="cfgPsu4s">Min. Deteksi PSU 19V (Rail 4S) [V]</label>
+              <input id="cfgPsu4s" class="input manual-input" type="number" step="0.1" min="16.5" max="20" value="17.50" />
+            </div>
+            <div class="form-row">
+              <label for="cfgOvp4s">OVP Cutoff Rail 4S [V]</label>
+              <input id="cfgOvp4s" class="input manual-input" type="number" step="0.1" min="15" max="26" value="21.00" />
+            </div>
+            <div class="form-row">
+              <label for="cfgPsu3s">Min. Deteksi PSU 15V (Rail 3S) [V]</label>
+              <input id="cfgPsu3s" class="input manual-input" type="number" step="0.1" min="12.6" max="16" value="13.50" />
+            </div>
+            <div class="form-row">
+              <label for="cfgOvp3s">OVP Cutoff Rail 3S [V]</label>
+              <input id="cfgOvp3s" class="input manual-input" type="number" step="0.1" min="12" max="20" value="16.50" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SENSOR CALIBRATION -->
+      <div id="tabCalibration" class="tab-pane">
+        <div class="two-col">
+          <div class="panel-box">
+            <h3>Kalibrasi Cepat Tegangan (dengan Multimeter)</h3>
+            <p class="section-note">
+              Ukur tegangan baterai langsung di terminal <code>J6</code> (4S) atau <code>J7</code> (3S) menggunakan multimeter, lalu masukkan angkanya untuk mengkompensasi drop dioda Schottky <code>D1/D4</code> otomatis:
+            </p>
+            <div class="cal-row">
+              <label>Tegangan Multimeter 4S (V)</label>
+              <input id="calRef4s" class="input" type="number" step="0.001" placeholder="mis. 16.635" />
+              <button class="btn btn-primary" onclick="calibrateVoltage('4s', 'calRef4s')">Kalibrasi 4S</button>
+            </div>
+            <div class="cal-row">
+              <label>Tegangan Multimeter 3S (V)</label>
+              <input id="calRef3s" class="input" type="number" step="0.001" placeholder="mis. 11.777" />
+              <button class="btn btn-primary" onclick="calibrateVoltage('3s', 'calRef3s')">Kalibrasi 3S</button>
+            </div>
+
+            <div class="divider"></div>
+            <h3>Kalibrasi Nol Arus (Zero-Offset 0 A)</h3>
+            <p class="section-note">
+              ESP32 akan mematikan sementara semua MOSFET beban selama ~0.5 detik untuk membaca bias nol INA3221, lalu mengembalikan status beban.
+            </p>
+            <div class="quick-bar">
+              <button class="btn btn-warn" onclick="sendCmd('cal')">⚖ Kalibrasi Nol Arus (0 A)</button>
+              <button class="btn btn-success manual-only" onclick="sendCmd('savecfg')">💾 Simpan Kalibrasi ke Flash</button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h3>Tuning Offset Tegangan &amp; Gain Arus (Mode Manual)</h3>
+            <div class="form-row">
+              <label for="cfgVoff1">Offset Tegangan CH1 — D1 (V)</label>
+              <input id="cfgVoff1" class="input manual-input" type="number" step="0.001" min="-2" max="2" value="0.387" />
+            </div>
+            <div class="form-row">
+              <label for="cfgVoff2">Offset Tegangan CH2 — D4 (V)</label>
+              <input id="cfgVoff2" class="input manual-input" type="number" step="0.001" min="-2" max="2" value="0.313" />
+            </div>
+            <div class="form-row">
+              <label for="cfgVoff3">Offset Tegangan CH3 — D4 (V)</label>
+              <input id="cfgVoff3" class="input manual-input" type="number" step="0.001" min="-2" max="2" value="0.313" />
+            </div>
+            <div class="form-row">
+              <label for="cfgIgain1">Multiplier Gain Arus CH1 (NUC)</label>
+              <input id="cfgIgain1" class="input manual-input" type="number" step="0.005" min="0.5" max="1.5" value="1.000" />
+            </div>
+            <div class="form-row">
+              <label for="cfgIgain2">Multiplier Gain Arus CH2 (MCU)</label>
+              <input id="cfgIgain2" class="input manual-input" type="number" step="0.005" min="0.5" max="1.5" value="1.000" />
+            </div>
+            <div class="form-row">
+              <label for="cfgIgain3">Multiplier Gain Arus CH3 (Servo)</label>
+              <input id="cfgIgain3" class="input manual-input" type="number" step="0.005" min="0.5" max="1.5" value="1.000" />
+            </div>
+            <div class="quick-bar">
+              <button class="btn btn-primary manual-only" onclick="applyCalibrationInputs()">Terapkan Tuning</button>
+              <span class="section-note">Shunt efektif: <strong id="shuntInfo">9.0909 mΩ</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SERIAL DEBUG CONSOLE -->
+      <div id="tabConsole" class="tab-pane">
+        <div class="console-toolbar">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkShowRawJson" />
+            <span>Tampilkan paket JSON mentah</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkAutoScroll" checked />
+            <span>Auto-scroll</span>
+          </label>
+          <div class="quick-bar">
+            <button class="btn btn-sm btn-ghost" onclick="sendCmd('help')">help</button>
+            <button class="btn btn-sm btn-ghost" onclick="sendCmd('getcfg')">getcfg</button>
+            <button class="btn btn-sm btn-ghost" onclick="sendCmd('i2c')">i2c</button>
+            <button class="btn btn-sm btn-ghost" onclick="clearConsole()">Bersihkan Log</button>
+          </div>
+        </div>
+        <div id="consoleOutput" class="console-output"></div>
+        <form class="console-input-row" onsubmit="handleManualConsoleSubmit(event)">
+          <input id="consoleInput" class="input" type="text" placeholder="Ketik perintah CLI ESP32 (mis. status, sysmode manual, calv 4s 16.635, reload)..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Kirim</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
