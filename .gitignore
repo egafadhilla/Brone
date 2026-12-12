@@ -1,0 +1,47 @@
+# ==============================================================================
+# KiCad (Local History, lock files, backups, local UI state)
+# ==============================================================================
+.history/
+*.lck
+~*.lck
+*-backups/
+_autosave-*
+_restore_backup_*/
+*.kicad_pcb-bak
+*.kicad_pcb_bak.*
+*.kicad_sch-bak
+*.kicad_prl
+*.bak
+*.bck
+*.000
+fp-info-cache
+*-cache.lib
+*.kicad_pcb.lck
+*.kicad_sch.lck
+*.kicad_pro.lck
+
+# ==============================================================================
+# Python (BMS Monitor App)
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# ==============================================================================
+# Large Archives (hindari warning/blokir ukuran file GitHub)
+# ==============================================================================
+*.rar
+*.7z
+
+# ==============================================================================
+# OS & Office Temporary Files
+# ==============================================================================
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*.docx
+~$*.xlsx
+~$*.pptx

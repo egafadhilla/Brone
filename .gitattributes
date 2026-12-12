@@ -1,0 +1,40 @@
+# Otomatis deteksi file teks dan normalisasi line endings
+* text=auto
+
+# Script Windows tetap menggunakan CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Source code & file teks KiCad menggunakan LF (menghilangkan warning LF/CRLF)
+*.ino text eol=lf
+*.h text eol=lf
+*.c text eol=lf
+*.cpp text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.kicad_pro text eol=lf
+*.kicad_sch text eol=lf
+*.kicad_pcb text eol=lf
+*.kicad_dru text eol=lf
+*.kicad_mod text eol=lf
+*.kicad_sym text eol=lf
+
+# File 3D CAD (.step) & aset biner ditangani sebagai binary
+# (mencegah git diff/konversi CRLF yang lambat pada file 300.000+ baris)
+*.step binary
+*.STEP binary
+*.stp binary
+*.STP binary
+*.wrl binary
+*.pdf binary
+*.docx binary
+*.rar binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
